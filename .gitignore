@@ -1,0 +1,16 @@
+# 小程序相关
+miniprogram/node_modules/
+cloudfunctions/*/node_modules/
+project.private.config.json
+
+# 微信开发者工具缓存
+.DS_Store
+*.log
+node_modules/
+
+# 云函数构建产物
+cloudfunctions/*/package-lock.json
+
+# 其他
+.vscode/
+.idea/

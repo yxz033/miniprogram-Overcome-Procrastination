@@ -1,0 +1,144 @@
+<view class="container">
+  <view class="nav-bar">
+    <view class="avatar" bindtap="showHistory">
+      <image class="avatar-img" src="data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHZpZXdCb3g9IjAgMCA0MCA0MCIgZmlsbD0ibm9uZSIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj4KPGNpcmNsZSBjeD0iMjAiIGN5PSIyMCIgcj0iMjAiIGZpbGw9IiM4RkE2OEYiLz4KPGNpcmNsZSBjeD0iMjAiIGN5PSIxNiIgcj0iNiIgZmlsbD0id2hpdGUiLz4KPHBhdGggZD0iTTIwIDMyQzI0LjQxODMgMzIgMjggMjguNDE4MyAyOCAyNEMyOCAyMi4zNDMxIDI3LjM2NTQgMjAuODA4MiAyNi4yNDIzIDIwQzI0LjkzNzcgMjAuNzM3MiAyMy4wMTg5IDIxIDIxIDIxQzE4Ljk4MTEgMjEgMTcuMDYyMyAyMC43MzcyIDE1Ljc1NzcgMjBDMTQuNjM0NiAyMC44MDgyIDE0IDIyLjM0MzEgMTQgMjRDMTQgMjguNDE4MyAxNy41ODE3IDMyIDIwIDMyWiIgZmlsbD0id2hpdGUiLz4KPC9zdmc+"></image>
+    </view>
+    <view class="nav-title">反拖延助手</view>
+    <view class="nav-placeholder"></view>
+  </view>
+
+  <view class="content">
+    <view class="coach-card bento-card">
+      <view class="coach-bubble">
+        <text class="bubble-text">{{coachText}}</text>
+      </view>
+      <view class="coach-avatar">
+        <view class="w-coach">
+          <text class="coach-emoji">🧔</text>
+        </view>
+      </view>
+    </view>
+
+    <view wx:if="{{currentState === 'input'}}" class="input-section">
+      <view class="input-card bento-card">
+        <view class="input-title">你想搞定哪件事？</view>
+        <textarea 
+          class="task-input" 
+          placeholder="我躺在被窝里想事情，没去回客户的消息..." 
+          value="{{taskInput}}"
+          bindinput="onTaskInput"
+          maxlength="200"
+          disabled="{{isLoading}}"
+        ></textarea>
+        <view class="input-btn-wrapper">
+          <button 
+            class="create-btn ghost-button" 
+            bindtap="createPlan"
+            disabled="{{!taskInput || isLoading}}"
+          >
+            {{isLoading ? '正在为你准备最优计划...' : '创建计划'}}
+          </button>
+        </view>
+      </view>
+    </view>
+
+    <view wx:elif="{{currentState === 'execute' || currentState === 'complete'}}" class="result-section">
+      <view wx:if="{{currentState === 'execute'}}" class="score-display">
+        <text class="score-text">当前得分：{{currentScore}} | 等级：{{currentLevel}}</text>
+      </view>
+
+      <view class="goal-card bento-card">
+        <view class="goal-title">🎯 {{taskTitle}}</view>
+      </view>
+
+      <view class="steps-card bento-card">
+        <view class="steps-title">执行步骤</view>
+        <view wx:for="{{microtasks}}" wx:key="order" class="step-item">
+          <view class="step-left">
+            <checkbox 
+              class="step-checkbox" 
+              checked="{{item.completed}}"
+              bindtap="toggleMicrotask"
+              data-id="{{item._id}}"
+              data-index="{{index}}"
+              disabled="{{item.completed || currentState === 'complete'}}"
+            />
+            <text class="step-emoji">{{item.emoji}}</text>
+          </view>
+          <view class="step-right">
+            <text class="step-content {{item.completed ? 'completed' : ''}}">{{item.content}}</text>
+            <text class="step-tip">{{item.tip}}</text>
+          </view>
+        </view>
+      </view>
+
+      <view class="divider">—— 行动锦囊 ——</view>
+
+      <view class="tips-card bento-card">
+        <view wx:for="{{tips}}" wx:key="*this" class="tip-item">
+          <text class="tip-emoji">💡</text>
+          <text class="tip-text">{{item}}</text>
+        </view>
+      </view>
+
+      <view wx:if="{{currentState === 'complete'}}" class="complete-section">
+        <view class="confetti-canvas" wx:if="{{showConfetti}}">
+          <canvas canvas-id="confetti" class="confetti"></canvas>
+        </view>
+        <view class="complete-stamp">
+          <text class="stamp-text">已完成</text>
+        </view>
+        <view class="complete-score">
+          <text class="complete-score-text">本次得分：+{{taskScore}}</text>
+        </view>
+        <view wx:if="{{levelUp}}" class="level-up">
+          <text class="level-up-text">🎉 等级{{newLevel}}解锁啦！</text>
+        </view>
+      </view>
+
+      <view class="reset-btn-wrapper">
+        <button 
+          wx:if="{{currentState === 'complete'}}" 
+          class="reset-btn ghost-button" 
+          bindtap="resetToInput"
+        >
+          再拆解一件事
+        </button>
+        <button 
+          wx:if="{{currentState === 'complete'}}" 
+          class="history-btn ghost-button" 
+          bindtap="showHistory"
+        >
+          查看历史
+        </button>
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{showHistoryModal}}" class="modal-mask" bindtap="hideHistory">
+    <view class="modal-content bento-card" catchtap="stopPropagation">
+      <view class="modal-header">
+        <text class="modal-title">历史战绩</text>
+        <text class="modal-close" bindtap="hideHistory">✕</text>
+      </view>
+      <view class="modal-body">
+        <view wx:if="{{historyList.length === 0}}" class="empty-state">
+          <text class="empty-text">还没有完成的任务哦～</text>
+        </view>
+        <view wx:for="{{historyList}}" wx:key="_id" class="history-item">
+          <view class="history-title">{{item.title}}</view>
+          <view class="history-info">
+            <text class="history-score">+{{item.score}}分</text>
+            <text class="history-time">{{item.timeText}}</text>
+          </view>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <view wx:if="{{scoreBubbles.length > 0}}" class="score-bubbles">
+    <view wx:for="{{scoreBubbles}}" wx:key="id" class="score-bubble" style="top: {{item.top}}px; left: {{item.left}}px;">
+      <text class="bubble-score">+{{item.score}}</text>
+    </view>
+  </view>
+</view>

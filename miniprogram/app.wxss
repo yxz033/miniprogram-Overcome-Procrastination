@@ -1,0 +1,43 @@
+page {
+  background-color: #F5F5F7;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif;
+}
+
+.container {
+  min-height: 100vh;
+  padding-top: 88rpx;
+  padding-bottom: 40rpx;
+}
+
+.sage-green {
+  color: #8FA68F;
+}
+
+.sage-green-bg {
+  background-color: #8FA68F;
+}
+
+.sage-green-border {
+  border-color: #8FA68F;
+}
+
+.bento-card {
+  background: #FFFFFF;
+  border-radius: 24rpx;
+  box-shadow: 0 4rpx 20rpx rgba(0, 0, 0, 0.06);
+  padding: 32rpx;
+}
+
+.ghost-button {
+  border: 2rpx solid #8FA68F;
+  color: #8FA68F;
+  background: transparent;
+  border-radius: 16rpx;
+  padding: 24rpx 48rpx;
+  font-size: 32rpx;
+  font-weight: 500;
+}
+
+.ghost-button:active {
+  background: rgba(143, 166, 143, 0.1);
+}
